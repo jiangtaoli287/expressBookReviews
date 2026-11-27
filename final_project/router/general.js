@@ -6,8 +6,18 @@ const public_users = express.Router();
 
 
 public_users.post("/register", (req,res) => {
-  //Write your code here
-  return res.status(300).json({message: "Yet to be implemented"});
+  const { username, password } = req.body;
+  if (username && password){
+    const existed = users.find(user => user.username === username);
+    if (!existed) {
+        users.push({ username, password });
+        res.send("You have registered successfully!");
+    } else {
+        res.status(409).send("The username has been taken");
+    }
+  } else {
+    res.status(400).send("Use nonempty username and password");
+  }
 });
 
 // Get the book list available in the shop
