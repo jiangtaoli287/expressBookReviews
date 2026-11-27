@@ -21,14 +21,20 @@ public_users.post("/register", (req,res) => {
 });
 
 // Get the book list available in the shop
-public_users.get('/',function (req, res) {
-  res.send(JSON.stringify(books));
+public_users.get('/',async (req, res) => {
+    try{
+        const getbooks = async () => { return books }; 
+        const allBooks = await getbooks();
+        res.send(JSON.stringify(allBooks));
+    } catch(err) {
+        console.log(err.name, err.message);
+    }
 });
 
 // Get book details based on ISBN
-public_users.get('/isbn/:isbn',function (req, res) {
-  const isbn = req.params.isbn;
-  const book = books[isbn];
+public_users.get('/isbn/:isbn',async (req, res) => {
+  const getBookByIsbn = async (isbn) => { return books[isbn]};
+  const book = await getBookByIsbn(req.params.isbn);
   if (book) {
     res.send(JSON.stringify(book));
   } else {
@@ -37,27 +43,31 @@ public_users.get('/isbn/:isbn',function (req, res) {
  });
   
 // Get book details based on author
-public_users.get('/author/:author',function (req, res) {
-  const author = req.params.author;
-  const bookList = Object.values(books);
-  const matches = bookList.filter(book => book.author === author);
-  if (matches) {
-    res.send(JSON.stringify(matches));
+public_users.get('/author/:author',async (req, res) => {
+  const getBookByAuthor = async (author) => {
+    const bookList = Object.values(books);
+    return bookList.filter(book => book.author === author);
+  };
+  const result = await getBookByAuthor(req.params.author);
+  if( result.length > 0){
+    res.send(JSON.stringify(result));
   } else {
-    res.status(404).send(`No books by ${author} found`);
+    res.status(404).send(`No books by ${req.params.author} found`);
   }
 });
 
 // Get all books based on title
-public_users.get('/title/:title',function (req, res) {
-    const title = req.params.title;
-    const bookList = Object.values(books);
-    const matches = bookList.filter(book => book.title === title);
-    if (matches) {
-      res.send(JSON.stringify(matches));
-    } else {
-      res.status(404).send(`No books by ${author} found`);
-    }
+public_users.get('/title/:title',async (req, res) => {
+    const getBookByTitle = async (title) => {
+        const bookList = Object.values(books);
+        return bookList.filter(book => book.title === title);
+      };
+      const result = await getBookByTitle(req.params.title);
+      if( result.length > 0){
+        res.send(JSON.stringify(result));
+      } else {
+        res.status(404).send(`No books with title ${req.params.title} found`);
+      }
 });
 
 //  Get book review
